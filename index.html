@@ -178,10 +178,10 @@ const S={level:1,max:1,gone:[],wrong:[],inv:{hint:5,erase:1,wand:2},notes:[],deb
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-/* ---------- Envoi des compliments à Wissam (notification ntfy.sh) ----------
-   Actif seulement si le jeu a été ouvert une fois avec le lien secret …/#w=canal.
-   Le canal n'est jamais écrit dans ce fichier : le code est public. */
-const readKey=()=>{const m=location.hash.match(/^#w=([A-Za-z0-9_-]{12,64})$/);if(m&&m[1]!==S.to){S.to=m[1];save()}};
+/* ---------- Envoi des compliments à Wissam (mail, via web3forms.com) ----------
+   Actif seulement si le jeu a été ouvert une fois avec le lien secret …/#w=CLÉ.
+   La clé Web3Forms permet seulement d'écrire à Wissam, pas de lire ses messages. */
+const readKey=()=>{const m=location.hash.match(/^#w=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i);if(m&&m[1]!==S.to){S.to=m[1];save()}};
 readKey();addEventListener('hashchange',readKey);
 let sending=false;
 async function deliver(){                            // vide la file ; ce qui échoue repartira plus tard
@@ -189,8 +189,9 @@ async function deliver(){                            // vide la file ; ce qui é
   sending=true;
   try{while(S.out.length){
     const c=new AbortController(),k=setTimeout(()=>c.abort(),9000);
-    const q=await fetch(`https://ntfy.sh/${S.to}?title=${encodeURIComponent('Un compliment pour toi')}&tags=heart`,{method:'POST',body:S.out[0],signal:c.signal}).finally(()=>clearTimeout(k));
-    if(!q.ok)throw 0;
+    const q=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({access_key:S.to,subject:'❤️ '+S.out[0].slice(0,140),from_name:'Le cube à compliments',message:S.out[0]})}).finally(()=>clearTimeout(k));
+    if(!q.ok||(await q.json()).success===false)throw 0;
     S.out.shift();save();
   }}catch(e){}
   sending=false;return !S.out.length;
@@ -603,7 +604,7 @@ $('write').onsubmit=e=>{
   const r=REACT[(S.notes.length-1)%REACT.length];
   $('re-h').textContent=r[0];$('re-p').textContent=r[1]+' '+MODES[mode].win+'.';$('re-q').textContent=t;$('wa1').href=wa(t);
   $('wa1').hidden=!!S.to;$('re-s').hidden=!S.to;
-  if(S.to){$('re-s').textContent='Envoi à Wissam…';deliver().then(ok=>{$('re-s').textContent=ok?'Envoyé à Wissam.':"Pas de réseau : il partira dès que possible.";$('wa1').hidden=ok})}
+  if(S.to){$('re-s').textContent='Envoi à Wissam…';deliver().then(ok=>{$('re-s').textContent=ok?'Envoyé à Wissam.':"L'envoi n'est pas passé. Le jeu réessaiera tout seul.";$('wa1').hidden=ok})}
   $('write').hidden=true;$('react').hidden=false;$('bigheart').classList.remove('broken');sLove();burst($('bigheart'),$('ask'));$('resume').focus();
 };
 $('resume').onclick=()=>{$('ask').close();if(mode==='gift')finish()};

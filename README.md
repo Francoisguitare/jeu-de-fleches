@@ -8,9 +8,7 @@ Pas de pub : à chaque erreur, le cœur se brise et il faut écrire un complimen
 - Les niveaux sont générés et toujours faisables ; le même numéro donne toujours le même cube.
 - La partie et le carnet de compliments sont gardés sur l'appareil (localStorage). Recharger la page n'efface pas un compliment dû.
 
-## Recevoir les compliments sur son téléphone
+## Recevoir les compliments par mail
 
-1. Installer l'appli gratuite [ntfy](https://ntfy.sh) et s'abonner à un canal au nom long et impossible à deviner.
-2. Ouvrir le jeu, sur le téléphone de la personne qui joue, avec ce canal au bout de l'adresse : `…/jeu-de-fleches/#w=NOM-DU-CANAL`. Le jeu s'en souvient ensuite.
-
-Quiconque connaît le nom du canal peut lire les messages : ne jamais l'écrire dans ce dépôt.
+1. Créer une clé gratuite sur [web3forms.com](https://web3forms.com) avec son adresse mail (250 messages par mois).
+2. Ouvrir le jeu, sur le téléphone de la personne qui joue, avec cette clé au bout de l'adresse : `…/jeu-de-fleches/#w=CLÉ`. Le jeu s'en souvient ensuite, et chaque compliment arrive par mail.
