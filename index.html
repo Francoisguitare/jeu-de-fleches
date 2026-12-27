@@ -181,7 +181,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* ---------- Envoi des compliments à Wissam (mail, via formsubmit.co) ----------
    BOITE = l'alias donné par FormSubmit après activation (jamais l'adresse mail : ce code est public).
    Vide : pas d'envoi automatique, il reste le bouton WhatsApp. */
-const BOITE='';
+const BOITE='a7b9b71b525f29421c5465615e31dfd5';
 let sending=false;
 async function deliver(){                            // vide la file ; ce qui échoue repartira plus tard
   if(sending||!BOITE)return !S.out.length;
