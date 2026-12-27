@@ -189,7 +189,7 @@ async function deliver(){                            // vide la file ; ce qui é
   try{while(S.out.length){
     const c=new AbortController(),k=setTimeout(()=>c.abort(),9000);
     const q=await fetch('https://formsubmit.co/ajax/'+BOITE,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},
-      body:JSON.stringify({_subject:'❤️ '+S.out[0].slice(0,140),_captcha:'false',message:S.out[0]})}).finally(()=>clearTimeout(k));
+      body:JSON.stringify({_subject:'❤️ '+S.out[0],_captcha:'false',message:S.out[0]})}).finally(()=>clearTimeout(k));
     if(!q.ok||String((await q.json()).success)!=='true')throw 0;
     S.out.shift();save();
   }}catch(e){}
