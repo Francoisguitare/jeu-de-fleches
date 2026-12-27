@@ -10,5 +10,5 @@ Pas de pub : à chaque erreur, le cœur se brise et il faut écrire un complimen
 
 ## Recevoir les compliments par mail
 
-1. Créer une clé gratuite sur [web3forms.com](https://web3forms.com) avec son adresse mail (250 messages par mois).
-2. Ouvrir le jeu, sur le téléphone de la personne qui joue, avec cette clé au bout de l'adresse : `…/jeu-de-fleches/#w=CLÉ`. Le jeu s'en souvient ensuite, et chaque compliment arrive par mail.
+1. Ouvrir `reglage.html` sur le site, entrer son adresse et valider le mail d'activation de [FormSubmit](https://formsubmit.co) (gratuit, sans compte).
+2. Copier l'alias reçu dans la constante `BOITE` de `index.html`. Ne jamais y mettre l'adresse mail : le code est public.

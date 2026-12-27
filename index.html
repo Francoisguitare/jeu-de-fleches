@@ -174,24 +174,23 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- Sauvegarde (sur l'appareil) ---------- */
 const KEY='cube-compliments-1';
-const S={level:1,max:1,gone:[],wrong:[],inv:{hint:5,erase:1,wand:2},notes:[],debt:null,draft:'',lives:1,livesMax:1,here:0,to:'',out:[],snd:true,seen:false};
+const S={level:1,max:1,gone:[],wrong:[],inv:{hint:5,erase:1,wand:2},notes:[],debt:null,draft:'',lives:1,livesMax:1,here:0,out:[],snd:true,seen:false};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-/* ---------- Envoi des compliments à Wissam (mail, via web3forms.com) ----------
-   Actif seulement si le jeu a été ouvert une fois avec le lien secret …/#w=CLÉ.
-   La clé Web3Forms permet seulement d'écrire à Wissam, pas de lire ses messages. */
-const readKey=()=>{const m=location.hash.match(/^#w=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i);if(m&&m[1]!==S.to){S.to=m[1];save()}};
-readKey();addEventListener('hashchange',readKey);
+/* ---------- Envoi des compliments à Wissam (mail, via formsubmit.co) ----------
+   BOITE = l'alias donné par FormSubmit après activation (jamais l'adresse mail : ce code est public).
+   Vide : pas d'envoi automatique, il reste le bouton WhatsApp. */
+const BOITE='';
 let sending=false;
 async function deliver(){                            // vide la file ; ce qui échoue repartira plus tard
-  if(sending||!S.to)return !S.out.length;
+  if(sending||!BOITE)return !S.out.length;
   sending=true;
   try{while(S.out.length){
     const c=new AbortController(),k=setTimeout(()=>c.abort(),9000);
-    const q=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},
-      body:JSON.stringify({access_key:S.to,subject:'❤️ '+S.out[0].slice(0,140),from_name:'Le cube à compliments',message:S.out[0]})}).finally(()=>clearTimeout(k));
-    if(!q.ok||(await q.json()).success===false)throw 0;
+    const q=await fetch('https://formsubmit.co/ajax/'+BOITE,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({_subject:'❤️ '+S.out[0].slice(0,140),_captcha:'false',message:S.out[0]})}).finally(()=>clearTimeout(k));
+    if(!q.ok||String((await q.json()).success)!=='true')throw 0;
     S.out.shift();save();
   }}catch(e){}
   sending=false;return !S.out.length;
@@ -582,7 +581,7 @@ function gauge(){
 function ask(m){
   if($('ask').open)return;mode=m;const M=MODES[m];
   if(m==='life'){S.debt=m;save()}
-  $('ask-h').textContent=M.h;$('ask-p').textContent=M.p(need())+(S.to?' Wissam le recevra sur son téléphone.':'');$('later').hidden=m==='life';
+  $('ask-h').textContent=M.h;$('ask-p').textContent=M.p(need())+(BOITE?' Wissam le recevra sur son téléphone.':'');$('later').hidden=m==='life';
   $('bigheart').classList.toggle('broken',m==='life');
   $('write').hidden=false;$('react').hidden=true;$('txt').value=S.draft||'';gauge();
   $('ask').showModal();$('txt').focus();
@@ -599,12 +598,12 @@ $('write').onsubmit=e=>{
   if(no){$('mood').textContent=no;$('txt').classList.remove('shake');void $('txt').offsetWidth;$('txt').classList.add('shake');tone(180,0,.18,.12,'square',120);$('txt').focus();return}
   S.notes.push({t,d:Date.now(),l:S.level});S.here++;S.draft='';
   if(mode==='life'){S.debt=null;S.lives=S.livesMax}else S.inv[mode==='gift'?'wand':mode]+=MODES[mode].q;
-  if(S.to)S.out.push(t);
+  if(BOITE)S.out.push(t);
   save();hud();
   const r=REACT[(S.notes.length-1)%REACT.length];
   $('re-h').textContent=r[0];$('re-p').textContent=r[1]+' '+MODES[mode].win+'.';$('re-q').textContent=t;$('wa1').href=wa(t);
-  $('wa1').hidden=!!S.to;$('re-s').hidden=!S.to;
-  if(S.to){$('re-s').textContent='Envoi à Wissam…';deliver().then(ok=>{$('re-s').textContent=ok?'Envoyé à Wissam.':"L'envoi n'est pas passé. Le jeu réessaiera tout seul.";$('wa1').hidden=ok})}
+  $('wa1').hidden=!!BOITE;$('re-s').hidden=!BOITE;
+  if(BOITE){$('re-s').textContent='Envoi à Wissam…';deliver().then(ok=>{$('re-s').textContent=ok?'Envoyé à Wissam.':"L'envoi n'est pas passé. Le jeu réessaiera tout seul.";$('wa1').hidden=ok})}
   $('write').hidden=true;$('react').hidden=false;$('bigheart').classList.remove('broken');sLove();burst($('bigheart'),$('ask'));$('resume').focus();
 };
 $('resume').onclick=()=>{$('ask').close();if(mode==='gift')finish()};

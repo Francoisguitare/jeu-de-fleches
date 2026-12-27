@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Réglage des compliments</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;background:#ece5ea;color:#1a1420;font:500 17px/1.45 Montserrat,"Avenir Next",system-ui,sans-serif}
+form{width:min(100%,440px);padding:24px 20px;border-radius:22px;background:#fffafc;box-shadow:0 16px 50px #3a0f2a30}
+h1{margin:0 0 8px;font-size:27px;line-height:1.1}
+p{margin:0 0 16px}
+input,button{width:100%;min-height:54px;border-radius:14px;font:inherit}
+input{padding:0 14px;border:2px solid #e3cbd6;background:#fff;color:inherit}
+label{display:block;margin-bottom:6px;font-weight:700}
+button{margin-top:12px;border:0;background:#c3202b;color:#fff;font-weight:800;box-shadow:inset 0 -4px 0 #8f1119;cursor:pointer}
+button:disabled{opacity:.55}
+#r{margin:16px 0 0;padding:14px;border-radius:14px;background:#fde9ee;font-weight:700;overflow-wrap:anywhere}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<form id="f">
+  <h1>Recevoir les compliments</h1>
+  <p>Touche le bouton. Tu vas recevoir un mail de FormSubmit : ouvre-le et valide.</p>
+  <label for="m">Ton adresse mail</label>
+  <input id="m" type="email" required autocomplete="email">
+  <button id="b">M'envoyer le mail</button>
+  <p id="r" role="status" hidden></p>
+</form>
+<script>
+const $=i=>document.getElementById(i),say=t=>{$('r').hidden=false;$('r').textContent=t};
+try{$('m').value=decodeURIComponent(location.hash.slice(1))}catch(e){}   // l'adresse reste dans le lien, jamais dans ce code public
+$('f').onsubmit=async e=>{
+  e.preventDefault();$('b').disabled=true;say('Envoi…');
+  try{
+    const q=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent($('m').value.trim()),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({_subject:'Essai du cube à compliments',_captcha:'false',message:'Si tu lis ceci, les compliments arriveront bien ici.'})});
+    const d=await q.json().catch(()=>({}));
+    if(String(d.success)==='true')say("C'est déjà activé : un message d'essai vient de partir vers ta boîte mail.");
+    else if(/activat/i.test(d.message||''))say("Mail envoyé. Ouvre ta boîte (regarde aussi les spams), touche le bouton d'activation, puis retourne le dire à Claude.");
+    else say('Réponse inattendue : '+(d.message||'erreur '+q.status)+'. Copie ce texte à Claude.');
+  }catch(x){say("L'envoi n'est pas passé ("+x.message+'). Copie ce texte à Claude.')}
+  $('b').disabled=false;
+};
+</script>
+</body>
+</html>
