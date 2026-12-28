@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Le cube à compliments</title>
-<meta name="claude:search" content="Jeu de réflexion mobile en français : un cube 3D couvert de flèches que l'on fait tourner au doigt. On touche une flèche pour la faire sortir, à condition que rien ne bloque sa route. Chaque erreur brise un cœur, réparé en écrivant un compliment à Wissam au lieu de regarder une pub. Fond clair, bandeau rouge, boutons bleus. Genre : arrow puzzle, arrows out, tap away, casse-tête.">
+<meta name="claude:search" content="Jeu de réflexion mobile en français : un cube 3D couvert de flèches que l'on fait tourner au doigt. On touche une flèche pour la faire sortir, à condition que rien ne bloque sa route. Chaque erreur brise un cœur, réparé en allant faire un bisou à Wissam au lieu de regarder une pub. Fond clair, bandeau rouge, boutons bleus. Genre : arrow puzzle, arrows out, tap away, casse-tête.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#c3202b">
 <meta property="og:title" content="Le cube à compliments">
-<meta property="og:description" content="Fais sortir toutes les flèches du cube. À chaque erreur, un compliment à Wissam.">
+<meta property="og:description" content="Fais sortir toutes les flèches du cube. À chaque erreur, un bisou à Wissam.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap">
 <style>
 :root{color-scheme:light;--bg:#ece5ea;--ink:#1a1420;--soft:#6a5d70;--red:#c3202b;--deep:#8f1119;--gold:#ffc52e;--blue:#2a55d8;--navy:#1a38a0;--green:#3fae2a;--card:#fffafc}
@@ -130,6 +130,11 @@ blockquote{margin:0 0 12px;padding:14px 16px;border-radius:14px;background:#fde9
     <button class="alt" id="idea" type="button">Je sèche, aide-moi</button>
     <button class="alt" id="later" type="button">Non merci</button>
   </form>
+  <div id="kiss" hidden>
+    <h2 id="kiss-h">Aïe, bloquée !</h2>
+    <p id="kiss-p">Ton cœur est brisé. Pour le réparer, va faire un bisou à Wissam.</p>
+    <button class="go" id="kissed" type="button">Le bisou est fait</button>
+  </div>
   <div id="react" hidden>
     <h2 id="re-h"></h2>
     <p id="re-p" class="soft"></p>
@@ -150,7 +155,7 @@ blockquote{margin:0 0 12px;padding:14px 16px;border-radius:14px;background:#fde9
 
 <dialog id="opts" aria-labelledby="opts-h">
   <h2 id="opts-h">Réglages</h2>
-  <div class="set"><label for="o-lives">Un compliment pour</label><select id="o-lives"><option value="1">1 erreur</option><option value="3">3 erreurs</option></select></div>
+  <div class="set"><label for="o-lives">Un bisou pour</label><select id="o-lives"><option value="1">1 erreur</option><option value="3">3 erreurs</option></select></div>
   <div class="set"><label for="o-level">Niveau</label><select id="o-level"></select></div>
   <div class="set"><label for="o-snd">Son</label><input class="tog" type="checkbox" id="o-snd"></div>
   <button class="alt" id="o-book">Carnet de compliments</button>
@@ -174,7 +179,7 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- Sauvegarde (sur l'appareil) ---------- */
 const KEY='cube-compliments-1';
-const S={level:1,max:1,gone:[],wrong:[],inv:{hint:5,erase:1,wand:2},notes:[],debt:null,draft:'',lives:1,livesMax:1,here:0,out:[],ping:[],snd:true,seen:false};
+const S={level:1,max:1,gone:[],wrong:[],inv:{hint:5,erase:1,wand:2},notes:[],debt:null,draft:'',lives:1,livesMax:1,here:0,kiss:0,out:[],ping:[],snd:true,seen:false};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
@@ -452,7 +457,7 @@ function hud(){
 }
 function load(level,fresh){
   S.level=level;S.max=Math.max(S.max,level);
-  if(fresh){S.gone=[];S.wrong=[];S.here=0;S.lives=S.livesMax}
+  if(fresh){S.gone=[];S.wrong=[];S.here=S.kiss=0;S.lives=S.livesMax}
   generate(level);total=arrows.length;moving.length=0;hover=hinted=blocker=null;over=false;setErase(false);
   for(const id of S.gone){const a=arrows[id];if(a){a.gone=true;for(const c of a.cells)occ[c]=-1}}
   for(const id of S.wrong)if(arrows[id])arrows[id].wrong=true;
@@ -565,9 +570,8 @@ for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.
 
 /* ---------- Le péage : un compliment à Wissam ---------- */
 const STARTS=["Wissam, ce que je préfère chez toi, c'est ","Wissam, personne ne me fait rire comme ","Wissam, je craque quand tu ","Wissam, avec toi, je me sens ","Wissam, tu es la personne la plus ","Wissam, j'admire ta façon de ","Wissam, ton sourire ","Wissam, j'ai de la chance parce que "];
-const REACT=[["Wissam rougit.","Et fait semblant de rien."],["Wissam relit ça trois fois.","Puis une quatrième, pour vérifier."],["Wissam le savait déjà.","Mais ça fait du bien à entendre."],["Capture d'écran faite.","Wissam la ressortira au prochain désaccord."],["Wissam marche la tête haute.","Effet immédiat."],["Compliment accepté.","Wissam n'est pas difficile, mais celui-là était bon."],["Wissam sourit bêtement.","Tu peux être fière de toi."],["Wissam en veut un autre.","Il suffit de te tromper encore une fois."]];
+const REACT=[["Wissam rougit.","Et fait semblant de rien."],["Wissam relit ça trois fois.","Puis une quatrième, pour vérifier."],["Wissam le savait déjà.","Mais ça fait du bien à entendre."],["Capture d'écran faite.","Wissam la ressortira au prochain désaccord."],["Wissam marche la tête haute.","Effet immédiat."],["Compliment accepté.","Wissam n'est pas difficile, mais celui-là était bon."],["Wissam sourit bêtement.","Tu peux être fière de toi."],["Wissam en veut un autre.","Il suffit de demander un indice de plus."]];
 const MODES={
-  life:{h:'Aïe, bloquée !',p:n=>`Ton cœur est brisé. Ici, pas de pub : fais un compliment à Wissam pour le réparer. ${n} mots minimum.`,win:'Cœur réparé'},
   hint:{h:"Plus d'indices",p:n=>`Un compliment à Wissam et tu en gagnes 3. ${n} mots minimum.`,win:'3 indices gagnés',q:3},
   erase:{h:'Plus de gomme',p:n=>`Un compliment à Wissam et tu en gagnes une. ${n} mots minimum.`,win:'Une gomme gagnée',q:1},
   wand:{h:'Plus de baguette',p:n=>`Un compliment à Wissam et tu en gagnes une. ${n} mots minimum.`,win:'Une baguette gagnée',q:1},
@@ -596,9 +600,13 @@ function gauge(){
 }
 function ask(m){
   if($('ask').open)return;mode=m;const M=MODES[m];
-  if(m==='life'){S.debt=m;save()}
-  $('ask-h').textContent=M.h;$('ask-p').textContent=M.p(need())+(BOITE?' Wissam le recevra sur son téléphone.':'');$('later').hidden=m==='life';
-  $('bigheart').classList.toggle('broken',m==='life');
+  if(m==='life'){                                     // perdu : un bisou, pas un compliment
+    S.debt=m;save();$('kiss').hidden=false;$('write').hidden=$('react').hidden=true;$('ask').setAttribute('aria-labelledby','kiss-h');
+    $('kissed').disabled=false;$('bigheart').classList.add('broken');$('ask').showModal();return;
+  }
+  $('kiss').hidden=true;$('ask').setAttribute('aria-labelledby','ask-h');
+  $('ask-h').textContent=M.h;$('ask-p').textContent=M.p(need())+(BOITE?' Wissam le recevra sur son téléphone.':'');
+  $('bigheart').classList.remove('broken');
   $('write').hidden=false;$('react').hidden=true;$('txt').value=S.draft||'';gauge();
   $('ask').showModal();$('txt').focus();
 }
@@ -608,12 +616,17 @@ $('ask').addEventListener('cancel',e=>{if(!$('react').hidden){e.preventDefault()
 $('ask').addEventListener('keydown',e=>{if(e.key==='Escape'&&mode==='life'&&$('react').hidden)e.preventDefault()});
 $('idea').onclick=()=>{const t=$('txt');t.value=STARTS[startN++%STARTS.length];t.oninput();t.focus();t.setSelectionRange(t.value.length,t.value.length)};
 $('later').onclick=()=>{$('ask').close();if(mode==='gift')finish()};
+$('kissed').onclick=()=>{
+  if(!S.debt)return;
+  $('kissed').disabled=true;S.debt=null;S.lives=S.livesMax;S.kiss++;save();hud();
+  $('bigheart').classList.remove('broken');sLove();burst($('bigheart'),$('ask'));setTimeout(()=>$('ask').close(),900);
+};
 const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
 $('write').onsubmit=e=>{
   e.preventDefault();const t=$('txt').value.trim().replace(/\s+/g,' '),no=judge(t);
   if(no){$('mood').textContent=no;$('txt').classList.remove('shake');void $('txt').offsetWidth;$('txt').classList.add('shake');tone(180,0,.18,.12,'square',120);$('txt').focus();return}
   S.notes.push({t,d:Date.now(),l:S.level});S.here++;S.draft='';
-  if(mode==='life'){S.debt=null;S.lives=S.livesMax}else S.inv[mode==='gift'?'wand':mode]+=MODES[mode].q;
+  S.inv[mode==='gift'?'wand':mode]+=MODES[mode].q;
   if(BOITE)S.out.push(t);S.ping.push(t);ring();
   save();hud();
   const r=REACT[(S.notes.length-1)%REACT.length];
@@ -635,7 +648,8 @@ function finish(){
   if($('done').open||$('ask').open)return;over=true;
   $('big').innerHTML=[0,1,2,3].map(()=>`<svg viewBox="0 0 32 32" class="on" aria-hidden="true">${STAR}</svg>`).join('');
   $('done-h').textContent=`Niveau ${S.level} terminé`;
-  $('done-p').textContent=S.here?`${total} flèches sorties, ${S.here} compliment${S.here>1?'s':''} pour Wissam.`:`${total} flèches sorties, zéro compliment. Bravo, mais Wissam boude un peu.`;
+  const doux=[S.kiss&&`${S.kiss} bisou${S.kiss>1?'s':''}`,S.here&&`${S.here} compliment${S.here>1?'s':''}`].filter(Boolean).join(' et ');
+  $('done-p').textContent=doux?`${total} flèches sorties, ${doux} pour Wissam.`:`${total} flèches sorties, zéro bisou. Bravo, mais Wissam boude un peu.`;
   $('done').showModal();sLove();burst($('big'),$('done'));
 }
 $('done').addEventListener('cancel',e=>e.preventDefault());
@@ -651,7 +665,7 @@ $('o-level').onchange=e=>{$('opts').close();load(+e.target.value,true)};
 $('o-again').onclick=()=>{$('opts').close();load(S.level,true)};
 function book(){
   $('opts').close();const n=S.notes.length;
-  $('book-p').textContent=n?`${n} compliment${n>1?'s':''} pour Wissam, gardé${n>1?'s':''} sur cet appareil.`:"Aucun compliment pour l'instant. Trompe-toi de flèche, ça viendra.";
+  $('book-p').textContent=n?`${n} compliment${n>1?'s':''} pour Wissam, gardé${n>1?'s':''} sur cet appareil.`:"Aucun compliment pour l'instant. Ils servent à recharger les indices, gommes et baguettes.";
   $('list').replaceChildren(...S.notes.slice().reverse().map(x=>{const li=document.createElement('li'),s=document.createElement('small');li.textContent=x.t;s.textContent=`Niveau ${x.l}, ${new Date(x.d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}`;li.append(s);return li}));
   $('wa2').hidden=$('book-copy').hidden=!n;$('wa2').href=wa(S.notes.slice(-30).map(x=>'❤️ '+x.t).join('\n'));$('book-copy').textContent='Copier la liste';$('book').showModal();
 }

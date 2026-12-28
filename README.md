@@ -2,11 +2,11 @@
 
 Casse-tête 3D pour téléphone : on fait tourner un cube couvert de flèches et on les fait toutes sortir. Une flèche ne sort que si rien n'est sur sa route.
 
-Pas de pub : à chaque erreur, le cœur se brise et il faut écrire un compliment à Wissam pour le réparer. Indices, gommes et baguettes se rechargent de la même façon.
+Pas de pub : à chaque erreur, le cœur se brise et il faut aller faire un bisou à Wissam, puis toucher « Le bisou est fait » pour rejouer. Indices, gommes et baguettes se rechargent avec un compliment écrit.
 
 - Tout est dans `index.html` (WebGL, aucune bibliothèque).
 - Les niveaux sont générés et toujours faisables ; le même numéro donne toujours le même cube.
-- La partie et le carnet de compliments sont gardés sur l'appareil (localStorage). Recharger la page n'efface pas un compliment dû.
+- La partie et le carnet de compliments sont gardés sur l'appareil (localStorage). Recharger la page n'efface pas un bisou dû.
 
 ## Recevoir les compliments par mail
 
